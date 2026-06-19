@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track the latest Google BigQuery release notes and easily draft and share them on X (Twitter).">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-background-radial"></div>
+    
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="header-logo-section">
+                <div class="logo-icon-wrapper">
+                    <!-- Custom SVG representing BigQuery / Database Cloud -->
+                    <svg class="bq-logo-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3b82f6" />
+                                <stop offset="1" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Notes</span></h1>
+                    <p class="subtitle">Stay updated, compose, and share updates on social media</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="fetch-info">
+                    <span class="pulse-indicator success" id="status-pulse"></span>
+                    <span id="last-fetched-text" class="last-fetched-time">Connecting...</span>
+                </div>
+                <button id="btn-refresh" class="btn btn-primary btn-refresh" aria-label="Refresh release notes">
+                    <!-- Refresh SVG Icon -->
+                    <svg class="icon icon-refresh" id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.57-.19" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <!-- Spinner SVG Icon (hidden by default) -->
+                    <svg class="icon icon-spinner spinner-hidden" id="icon-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search and Filters Section -->
+        <section class="filters-section">
+            <div class="search-box-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="input-search" placeholder="Filter release notes by keyword..." aria-label="Search release notes">
+                <button id="btn-clear-search" class="btn-clear-search" style="display: none;" aria-label="Clear search">&times;</button>
+            </div>
+            
+            <div class="category-filters-container">
+                <span class="filter-label">Categories:</span>
+                <div class="category-filters" id="category-filters-list">
+                    <button class="filter-pill active" data-category="all">All</button>
+                    <button class="filter-pill" data-category="feature">Features</button>
+                    <button class="filter-pill" data-category="announcement">Announcements</button>
+                    <button class="filter-pill" data-category="issue">Issues</button>
+                    <button class="filter-pill" data-category="changed">Changes</button>
+                    <button class="filter-pill" data-category="deprecated">Deprecations</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout Grid -->
+        <main class="main-layout">
+            <!-- Left Pane: Release Notes Feed -->
+            <section class="feed-pane">
+                <div class="feed-header">
+                    <h2>Updates Feed</h2>
+                    <span class="badge" id="feed-count-badge">0 Updates</span>
+                </div>
+                
+                <div class="feed-scroll-container" id="feed-container">
+                    <!-- Initial loading state -->
+                    <div class="loading-state">
+                        <div class="pulse-loader"></div>
+                        <p>Loading BigQuery Release Notes...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Pane: Composer -->
+            <aside class="composer-pane">
+                <div class="composer-card-glass" id="composer-card">
+                    <div class="composer-header">
+                        <div class="composer-title-group">
+                            <!-- X Logo Icon -->
+                            <svg class="x-logo-svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <h3>Social Composer</h3>
+                        </div>
+                        <button class="btn-clear-selection" id="btn-clear-selection" title="Clear selection" style="display: none;">
+                            Clear
+                        </button>
+                    </div>
+                    
+                    <div class="composer-body">
+                        <!-- Empty Composer State -->
+                        <div class="composer-empty-state" id="composer-empty">
+                            <div class="empty-illustration">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 1 1 0-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3z" />
+                                </svg>
+                            </div>
+                            <h4>No Update Selected</h4>
+                            <p>Click the "Select for Tweet" button or checkbox on any release note in the feed to compose a post for X.</p>
+                        </div>
+                        
+                        <!-- Active Composer State -->
+                        <div class="composer-active-state" id="composer-active" style="display: none;">
+                            <div class="selected-note-preview">
+                                <div class="preview-header">
+                                    <span class="preview-type-badge" id="preview-type">Feature</span>
+                                    <span class="preview-date" id="preview-date">June 17, 2026</span>
+                                </div>
+                                <div class="preview-body" id="preview-body">
+                                    Preview of the selected update content...
+                                </div>
+                            </div>
+                            
+                            <div class="composer-input-group">
+                                <label for="tweet-textarea">Compose Post</label>
+                                <textarea id="tweet-textarea" rows="6" placeholder="What's happening? Edit your release note tweet..."></textarea>
+                                
+                                <div class="composer-footer">
+                                    <div class="char-counter-container">
+                                        <svg class="progress-ring" width="24" height="24">
+                                            <circle class="progress-ring__circle-bg" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+                                            <circle class="progress-ring__circle" id="char-progress" stroke="#3b82f6" stroke-width="2.5" fill="transparent" r="10" cx="12" cy="12"/>
+                                        </svg>
+                                        <span id="char-count" class="char-count">0 / 280</span>
+                                    </div>
+                                    <button class="btn btn-social" id="btn-tweet">
+                                        <svg viewBox="0 0 24 24" fill="currentColor" class="social-icon">
+                                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                        </svg>
+                                        <span>Post on X</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="composer-tips">
+                                <h5>💡 Social Media Tips</h5>
+                                <ul>
+                                    <li>Keep it concise. Highlight the direct value to BigQuery developers.</li>
+                                    <li>Make sure to double check any link references.</li>
+                                    <li>Use tags like #BigQuery #GoogleCloud #DataEngineering to increase visibility.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Error Modal Dialog (Native modal) -->
+    <dialog id="error-dialog" closedby="any" class="modal-dialog" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" class="error-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="error-icon">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    Error Fetching Feed
+                </h3>
+            </div>
+            <div class="modal-body">
+                <p id="error-message">Could not load release notes. Please check your internet connection or try again later.</p>
+            </div>
+            <div class="modal-footer">
+                <form method="dialog">
+                    <button class="btn btn-secondary">Close</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Main JavaScript File -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
